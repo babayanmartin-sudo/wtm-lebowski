@@ -251,3 +251,66 @@ def test_parse_refund_items_forwarded_subject_still_matches():
 
 def test_refund_subject_constant_used_in_sample():
     assert SUBJECT_REFUND in REFUND_SUBJECT_LINE
+
+
+REFUND_V2_SUBJECT = "Your refund for Decorative Throw Pillow Covers...."
+
+# Real "Your refund for ..." email (Nov 2026 template).
+REFUND_V2_BODY = """
+Hello Daria,
+
+Your refund was issued.
+
+AED 39.99 will be credited to your Visa by Dec 7.
+
+View refund summary
+Return summary
+
+Order #403-6863593-6773968
+
+Refund subtotal
+AED 39.99
+Total refund*
+AED 39.99
+
+AED 39.99 refunded to your Visa ending in 7694
+
+*If your returned item doesn't match the original return request, is in different quantities, or isn't in new/unused condition, we will charge your original payment method or another valid payment method on your account.
+
+Learn more about refunds
+
+Item to be returned: 1
+
+Decorative Throw Pillow Covers, Set of 2...
+
+Quantity: 1
+Reason for return: Product doesn't meet expectations
+View refund status
+"""
+
+
+def test_parse_refund_v2_template():
+    items = parse_refund_items(REFUND_V2_SUBJECT, REFUND_V2_BODY, date(2026, 11, 28))
+    assert len(items) == 1
+    item = items[0]
+    assert item.is_refund is True
+    assert item.price == 39.99
+    assert item.quantity == 1
+    assert item.name == "Decorative Throw Pillow Covers, Set of 2..."
+    assert item.date == date(2026, 11, 28)
+
+
+def test_parse_refund_v2_without_total_returns_empty():
+    assert parse_refund_items(REFUND_V2_SUBJECT, "Hello, nothing here", date(2026, 11, 28)) == []
+
+
+def test_fetch_unseen_refunds_searches_both_templates(monkeypatch):
+    from app.services import amazon_email, email_utils
+
+    seen = []
+    monkeypatch.setattr(
+        email_utils, "fetch_unseen_by_subject", lambda *a: seen.append(a[-1]) or [(a[-1], "", date(2026, 11, 28))]
+    )
+    got = amazon_email.fetch_unseen_refunds("h", "993", "u", "p", "INBOX")
+    assert seen == [amazon_email.SUBJECT_REFUND, amazon_email.SUBJECT_REFUND_V2]
+    assert len(got) == 2

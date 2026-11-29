@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.25.8 — 2026-11-29
+
+### Import
+
+- Amazon sync now recognizes the new refund email format ("Your refund
+  for ...", with `Total refund*` and the amount on the next line).
+  Previously these were marked read in the mailbox but never imported.
+  The older "Refund on order ..." format is still supported.
+
 ## v1.25.7 — 2026-11-02
 
 ### Loans
