@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.25.9 — 2026-11-29
+
+### Mobile
+
+- Another attempt at the Date field on the New transaction form being a
+  different size from other fields and running off screen on iPhone. Two
+  iOS-Safari-specific rules: reset the native date control's appearance
+  (iOS ignores width/padding otherwise) and its internal minimum width.
+  Scoped to iOS so desktop keeps the calendar icon.
+
 ## v1.25.8 — 2026-11-29
 
 ### Import

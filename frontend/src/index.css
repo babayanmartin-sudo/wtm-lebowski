@@ -74,6 +74,38 @@ body {
     @apply w-full min-w-0 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm text-gray-100 outline-none placeholder:text-gray-500 focus:border-lime-400/60 focus:bg-white/10;
   }
 
+  /* iOS/Safari's native date/time input controls carry their own internal
+     minimum width (-webkit-min-logical-width), which a plain `min-width`
+     rule does not override — that's what actually overflows a narrow
+     flex/grid track on mobile Safari, not the .input min-w-0 above
+     (Chromium isn't affected, which is why this needs a separate rule). */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-min-logical-width: 0;
+  }
+
+  /* iOS Safari only (-webkit-touch-callout is iOS-specific): the native
+     date control keeps its own intrinsic width and height and ignores
+     width/padding unless its appearance is reset — that's why it looked a
+     different size from the other fields. Tapping still opens the native
+     picker. Desktop keeps the default look and calendar icon. */
+  @supports (-webkit-touch-callout: none) {
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      min-height: 2.25rem;
+    }
+    input[type="date"]::-webkit-date-and-time-value,
+    input[type="time"]::-webkit-date-and-time-value,
+    input[type="datetime-local"]::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
+
   .btn-primary,
   .btn-ghost,
   .btn-danger {
