@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.25.10 — 2026-11-30
+
+### Amazon sync
+- Item names from the new "Your refund for ..." emails (and other HTML-generated templates) no longer keep the trailing product link, e.g. `Decorative Throw Pillow Covers, Set of 2... ( https://www.amazon.ae/... )`.
+
 ## v1.25.9 — 2026-11-29
 
 ### Mobile

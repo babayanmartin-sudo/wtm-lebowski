@@ -60,6 +60,11 @@ class ParsedItem:
     is_refund: bool = False
 
 
+# Plain-text part of the HTML-generated templates appends the product link
+# to the title line: "Item name ( https://www.amazon.ae/gp/product/... )".
+_TRAILING_LINK_RE = re.compile(r"\s*[(<]\s*https?://[^)>]*[)>]\s*$")
+
+
 def _item_name_before(chunk: str, pos: int) -> str:
     """Nearest non-blank, non-URL line before `pos` — works for both
     templates: the digest template's `* item name` line, and the
@@ -70,7 +75,7 @@ def _item_name_before(chunk: str, pos: int) -> str:
         stripped = line.strip()
         if not stripped or stripped.startswith("<http") or stripped.startswith("[image:"):
             continue
-        return stripped.lstrip("*").strip()
+        return _TRAILING_LINK_RE.sub("", stripped.lstrip("*").strip())
     return ""
 
 

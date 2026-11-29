@@ -314,3 +314,22 @@ def test_fetch_unseen_refunds_searches_both_templates(monkeypatch):
     got = amazon_email.fetch_unseen_refunds("h", "993", "u", "p", "INBOX")
     assert seen == [amazon_email.SUBJECT_REFUND, amazon_email.SUBJECT_REFUND_V2]
     assert len(got) == 2
+
+
+# Same template as delivered over IMAP (text/plain part, CRLF): the title
+# line carries the product link, and several fields share one line.
+REFUND_V2_RAW_BODY = (
+    "Hello Daria, Your refund was issued. AED 39.99 will be credited to your Visa by Dec 7.\r\n"
+    "Return summary\r\n\r\nOrder #403-6863593-6773968\r\n\r\n"
+    "Refund subtotal  AED 39.99\r\nTotal refund*  AED 39.99\r\n\r\n"
+    "Item to be returned: 1\r\n\r\n (https://www.amazon.ae/gp/product/B0G1YLTFTH?ref_=E_RefundConfirmation_Asin_Img)\r\n\r\n"
+    "Decorative Throw Pillow Covers, Set of 2... ( https://www.amazon.ae/gp/product/B0G1YLTFTH?ref_=E_RefundConfirmation_Asin_Title )\r\n"
+    "Quantity: 1 Reason for return: Product doesn't meet expectations\r\n"
+)
+
+
+def test_parse_refund_v2_raw_imap_body_strips_product_link():
+    items = parse_refund_items(REFUND_V2_SUBJECT, REFUND_V2_RAW_BODY, date(2026, 11, 28))
+    assert len(items) == 1
+    assert items[0].price == 39.99
+    assert items[0].name == "Decorative Throw Pillow Covers, Set of 2..."
