@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.25.11 — 2026-12-23
+
+### Dashboard
+- The Overall budget card now follows the selected period instead of always showing the current month. It is shown for a month (or a day/week inside one month); for a year or a range spanning months it is hidden, since the cap is monthly. Desktop and mobile.
+
 ## v1.25.10 — 2026-11-30
 
 ### Amazon sync

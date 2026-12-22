@@ -27,7 +27,12 @@ export default function MobileDashboard() {
     category_id: categoryId ?? undefined,
   });
   const { data: accounts = [] } = useAccounts();
-  const { data: overallBudget } = useOverallBudgetStatus();
+  // The overall cap is monthly: show it for the month being viewed, and only
+  // when the selected period sits inside one month (a year or a cross-month
+  // range has no single cap to compare against).
+  const budgetMonth = period.from.slice(0, 7);
+  const { data: overallBudgetData } = useOverallBudgetStatus(budgetMonth);
+  const overallBudget = period.to.slice(0, 7) === budgetMonth ? overallBudgetData : undefined;
 
   const activeAccounts = accounts.filter((a) => !a.archived);
   const donut = (data?.by_category ?? []).slice(0, 6);
